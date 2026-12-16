@@ -11,7 +11,15 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Ekstrak project
-        run: if [ -f mouse.zip ]; then unzip -o mouse.zip; fi
+        run: |
+          unzip -o mouse.zip
+          f=$(find . -name 'settings.gradle*' | head -n1)
+          if [ -z "$f" ]; then
+            unzip -l mouse.zip
+            exit 1
+          fi
+          d=$(dirname "$f")
+          if [ "$d" != "." ]; then cp -a "$d"/. .; fi
 
       - uses: actions/setup-java@v4
         with:
